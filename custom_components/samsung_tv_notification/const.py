@@ -2,7 +2,7 @@
 
 DOMAIN = "samsung_tv_notification"
 NAME = "Samsung TV Notification"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 DEFAULT_PORT = 9197
 DEFAULT_DURATION = 15
