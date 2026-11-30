@@ -1,0 +1,79 @@
+send_notification:
+  name: Envoyer une notification Samsung TV
+  description: Affiche un message personnalisé, une image ou une vidéo directement sur l'écran de la télévision Samsung.
+  fields:
+    message:
+      name: Message
+      description: Le texte principal de la notification à afficher sur l'écran.
+      required: true
+      example: "Quelqu'un sonne à la porte !"
+      selector:
+        text:
+          multiline: true
+    title:
+      name: Titre / Badge
+      description: Titre ou catégorie de la notification (ex. Sonnette, Alerte, Sécurité).
+      required: false
+      example: "Sonnette"
+      selector:
+        text:
+    host:
+      name: Adresse IP de la TV
+      description: Adresse IP du téléviseur Samsung (si non spécifié, utilise la TV configurée).
+      required: false
+      example: "192.168.0.116"
+      selector:
+        text:
+    image_url:
+      name: URL de l'image (optionnel)
+      description: URL d'une image ou capture de caméra à intégrer dans la notification (HTTP ou /local/...).
+      required: false
+      example: "http://homeassistant.local:8123/local/snapshots/doorbell.jpg"
+      selector:
+        text:
+    video_url:
+      name: URL de la vidéo (optionnel)
+      description: URL d'un clip vidéo MP4 ou flux caméra à diffuser sur la TV.
+      required: false
+      example: "http://homeassistant.local:8123/local/videos/alert.mp4"
+      selector:
+        text:
+    duration:
+      name: Durée (secondes)
+      description: Durée d'affichage de la notification (par défaut 15 secondes).
+      required: false
+      default: 15
+      example: 20
+      selector:
+        number:
+          min: 5
+          max: 120
+          unit_of_measurement: s
+    style:
+      name: Style visuel
+      description: Thème visuel de la notification.
+      required: false
+      default: dark
+      selector:
+        select:
+          options:
+            - label: Sombre (Défaut)
+              value: dark
+            - label: Sonnette (Bleu azur)
+              value: doorbell
+            - label: Alerte (Rouge vif)
+              value: alert
+            - label: Clair
+              value: light
+
+clear_notification:
+  name: Effacer la notification
+  description: Arrête l'affichage de la notification en cours sur la télévision Samsung.
+  fields:
+    host:
+      name: Adresse IP de la TV
+      description: Adresse IP du téléviseur Samsung.
+      required: false
+      example: "192.168.0.116"
+      selector:
+        text:

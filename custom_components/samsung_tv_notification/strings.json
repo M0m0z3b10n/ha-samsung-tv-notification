@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add Samsung Smart TV",
+        "description": "Enter the details of your Samsung TV to enable on-screen notifications.",
+        "data": {
+          "host": "IP Address",
+          "name": "TV Name",
+          "port": "DLNA Port",
+          "duration": "Default Duration (seconds)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to Samsung TV on UPnP DMR port 9197."
+    },
+    "abort": {
+      "already_configured": "This Samsung TV is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "duration": "Default display duration (seconds)"
+        }
+      }
+    }
+  }
+}

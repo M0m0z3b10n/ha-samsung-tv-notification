@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un téléviseur Samsung",
+        "description": "Indiquez l'adresse IP de votre téléviseur Samsung pour activer les notifications à l'écran.",
+        "data": {
+          "host": "Adresse IP",
+          "name": "Nom du téléviseur",
+          "port": "Port DLNA",
+          "duration": "Durée d'affichage par défaut (secondes)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre le téléviseur Samsung sur le port UPnP DMR 9197."
+    },
+    "abort": {
+      "already_configured": "Ce téléviseur Samsung est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "duration": "Durée d'affichage par défaut (secondes)"
+        }
+      }
+    }
+  }
+}
