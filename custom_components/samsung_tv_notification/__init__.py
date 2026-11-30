@@ -13,8 +13,10 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_DURATION,
     DEFAULT_STYLE,
+    DEFAULT_FONT_SIZE,
     CONF_HOST,
     CONF_PORT,
+    CONF_FONT_SIZE,
     ATTR_HOST,
     ATTR_MESSAGE,
     ATTR_TITLE,
@@ -22,6 +24,7 @@ from .const import (
     ATTR_VIDEO_URL,
     ATTR_DURATION,
     ATTR_STYLE,
+    ATTR_FONT_SIZE,
     SERVICE_SEND_NOTIFICATION,
     SERVICE_CLEAR_NOTIFICATION,
 )
@@ -42,6 +45,7 @@ SEND_NOTIFICATION_SCHEMA = vol.Schema(
         vol.Optional(ATTR_VIDEO_URL): cv.string,
         vol.Optional(ATTR_DURATION, default=DEFAULT_DURATION): cv.positive_int,
         vol.Optional(ATTR_STYLE, default=DEFAULT_STYLE): cv.string,
+        vol.Optional(ATTR_FONT_SIZE): cv.positive_int,
     }
 )
 
@@ -54,7 +58,7 @@ CLEAR_NOTIFICATION_SCHEMA = vol.Schema(
 
 async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
     """Set up the Samsung TV Notification component."""
-    # Register the HTTP view to serve notification images to the TV
+    # Register HTTP view to serve media without authentication to the TV
     hass.http.register_view(SamsungTvNotificationMediaView)
 
     async def handle_send_notification(call: ServiceCall) -> None:
@@ -66,15 +70,23 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
         duration = call.data.get(ATTR_DURATION, DEFAULT_DURATION)
         style = call.data.get(ATTR_STYLE, DEFAULT_STYLE)
 
-        # Target TV host: from service call data, or from first configured entry
         target_host = call.data.get(ATTR_HOST)
         target_port = DEFAULT_PORT
+        font_size = call.data.get(ATTR_FONT_SIZE)
 
-        if not target_host:
-            entries = hass.config_entries.async_entries(DOMAIN)
-            if entries:
-                target_host = entries[0].data.get(CONF_HOST)
-                target_port = entries[0].data.get(CONF_PORT, DEFAULT_PORT)
+        entries = hass.config_entries.async_entries(DOMAIN)
+        if entries:
+            entry = entries[0]
+            if not target_host:
+                target_host = entry.data.get(CONF_HOST)
+                target_port = entry.data.get(CONF_PORT, DEFAULT_PORT)
+            if font_size is None:
+                font_size = entry.options.get(
+                    CONF_FONT_SIZE, entry.data.get(CONF_FONT_SIZE, DEFAULT_FONT_SIZE)
+                )
+
+        if font_size is None:
+            font_size = DEFAULT_FONT_SIZE
 
         if not target_host:
             _LOGGER.error("No Samsung TV host specified and no device configured in Samsung TV Notification")
@@ -95,7 +107,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             )
             return
 
-        # Image notification (composite with snapshot or styled text)
+        # Image notification
         image_bytes = None
         if image_url:
             try:
@@ -110,12 +122,13 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             title=title,
             image_data=image_bytes,
             style=style,
+            font_size=font_size,
         )
 
         token = register_media(jpeg_data, content_type="image/jpeg", ttl_seconds=duration + 30)
         media_url = get_media_url(hass, token)
 
-        _LOGGER.info("Sending notification image to %s: %s", target_host, media_url)
+        _LOGGER.info("Sending notification image to %s: %s (font_size=%s)", target_host, media_url, font_size)
         await async_play_media(
             session=session,
             host=target_host,

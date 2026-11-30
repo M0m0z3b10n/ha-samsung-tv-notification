@@ -1,10 +1,15 @@
-"""Dynamic image generator for Samsung TV notifications with bundled high-visibility fonts."""
+"""Dynamic image generator for Samsung TV notifications with customizable font size."""
 
 import io
 import os
 import textwrap
 from typing import Optional
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    from .const import DEFAULT_FONT_SIZE
+except ImportError:
+    DEFAULT_FONT_SIZE = 60
 
 FONTS_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 BUNDLED_BOLD = os.path.join(FONTS_DIR, "DejaVuSans-Bold.ttf")
@@ -35,7 +40,6 @@ def _get_font(candidates: list[str], size: int) -> ImageFont.ImageFont:
                 return ImageFont.truetype(path, size)
             except Exception:
                 continue
-    # Pillow >= 10.1.0 supports size parameter in load_default
     try:
         return ImageFont.load_default(size=size)
     except TypeError:
@@ -49,14 +53,20 @@ def generate_notification_image(
     title: Optional[str] = None,
     image_data: Optional[bytes] = None,
     style: str = "dark",
+    font_size: int = DEFAULT_FONT_SIZE,
     footer_text: str = "Notification Home Assistant • Appuyez sur Retour pour fermer",
 ) -> bytes:
     """
     Generate a 1920x1080 JPEG image for the Samsung TV notification.
-    Large, high-contrast, easily readable from across the room.
+    Accepts custom font_size (default: 60).
     """
     width, height = 1920, 1080
     badge_title = (title or "NOTIFICATION").upper()
+    font_size = max(24, min(font_size, 120))
+
+    # Proportional sizes for badge and subtext
+    badge_size = max(22, min(int(font_size * 0.55), 44))
+    footer_size = max(18, min(int(font_size * 0.4), 30))
 
     # Style colors
     if style == "alert":
@@ -101,8 +111,8 @@ def generate_notification_image(
         except Exception:
             has_photo = False
 
-    font_badge = _get_font(SYSTEM_CANDIDATES_BOLD, 36)
-    font_sub = _get_font(SYSTEM_CANDIDATES_REGULAR, 26)
+    font_badge = _get_font(SYSTEM_CANDIDATES_BOLD, badge_size)
+    font_sub = _get_font(SYSTEM_CANDIDATES_REGULAR, footer_size)
 
     if has_photo and embedded_photo:
         # Layout with photo (Doorbell camera / snapshot + text)
@@ -144,38 +154,36 @@ def generate_notification_image(
 
         # Right side: Text details
         text_x = card_x + 990
+        available_text_w = card_w - 990 - 60
 
         # Badge
-        b_bbox = font_badge.getbbox(badge_title) if font_badge else (0, 0, 180, 40)
+        b_bbox = font_badge.getbbox(badge_title) if font_badge else (0, 0, 160, badge_size)
         bw = b_bbox[2] - b_bbox[0]
         bh = b_bbox[3] - b_bbox[1]
         draw.rounded_rectangle(
-            [(text_x, photo_y), (text_x + bw + 50, photo_y + bh + 24)],
+            [(text_x, photo_y), (text_x + bw + 44, photo_y + bh + 20)],
             radius=14,
             fill=badge_bg,
         )
-        draw.text((text_x + 25, photo_y + 9), badge_title, font=font_badge, fill=(255, 255, 255))
+        draw.text((text_x + 22, photo_y + 8), badge_title, font=font_badge, fill=(255, 255, 255))
 
         # Message
-        font_size = 64
-        font_msg = _get_font(SYSTEM_CANDIDATES_BOLD, font_size)
-        wrapped_lines = textwrap.wrap(message, width=18)
-        while len(wrapped_lines) > 5 and font_size > 40:
-            font_size -= 4
-            font_msg = _get_font(SYSTEM_CANDIDATES_BOLD, font_size)
-            wrapped_lines = textwrap.wrap(message, width=int(18 * (64 / font_size)))
+        current_msg_size = min(font_size, 64)
+        font_msg = _get_font(SYSTEM_CANDIDATES_BOLD, current_msg_size)
+        char_wrap = max(14, int(available_text_w / (current_msg_size * 0.58)))
+        wrapped_lines = textwrap.wrap(message, width=char_wrap)
 
-        line_h = int(font_size * 1.3)
-        my = photo_y + 120
-        for line in wrapped_lines[:5]:
+        line_h = int(current_msg_size * 1.3)
+        my = photo_y + 115
+        for line in wrapped_lines[:6]:
             draw.text((text_x, my), line, font=font_msg, fill=(255, 255, 255))
             my += line_h
 
         # Footer inside card
-        draw.text((text_x, card_y + card_h - 75), footer_text, font=font_sub, fill=(148, 163, 184))
+        draw.text((text_x, card_y + card_h - 70), footer_text, font=font_sub, fill=(148, 163, 184))
 
     else:
-        # Layout text-only (High visibility card)
+        # Layout text-only (Configurable font size)
         card_w, card_h = 1450, 580
         card_x = (width - card_w) // 2
         card_y = (height - card_h) // 2
@@ -196,33 +204,29 @@ def generate_notification_image(
         )
 
         # Badge
-        b_bbox = font_badge.getbbox(badge_title) if font_badge else (0, 0, 180, 40)
+        b_bbox = font_badge.getbbox(badge_title) if font_badge else (0, 0, 160, badge_size)
         bw = b_bbox[2] - b_bbox[0]
         bh = b_bbox[3] - b_bbox[1]
-        bx0 = (width - (bw + 60)) // 2
-        by0 = card_y + 60
+        bx0 = (width - (bw + 50)) // 2
+        by0 = card_y + 55
         draw.rounded_rectangle(
-            [(bx0, by0), (bx0 + bw + 60, by0 + bh + 26)],
-            radius=16,
+            [(bx0, by0), (bx0 + bw + 50, by0 + bh + 22)],
+            radius=14,
             fill=badge_bg,
         )
-        draw.text((bx0 + 30, by0 + 10), badge_title, font=font_badge, fill=(255, 255, 255))
+        draw.text((bx0 + 25, by0 + 9), badge_title, font=font_badge, fill=(255, 255, 255))
 
-        # Big, bold message font (starts at 92px!)
-        font_size = 92
+        # Message with user-defined font size
         font_msg = _get_font(SYSTEM_CANDIDATES_BOLD, font_size)
-        wrapped = textwrap.wrap(message, width=22)
-        while len(wrapped) > 2 and font_size > 48:
-            font_size -= 6
-            font_msg = _get_font(SYSTEM_CANDIDATES_BOLD, font_size)
-            wrapped = textwrap.wrap(message, width=int(22 * (92 / font_size)))
+        char_wrap = max(18, int((card_w - 180) / (font_size * 0.58)))
+        wrapped = textwrap.wrap(message, width=char_wrap)
 
-        line_height = int(font_size * 1.3)
+        line_height = int(font_size * 1.35)
         total_text_h = len(wrapped) * line_height
-        msg_y = card_y + 180 + (190 - total_text_h) // 2
+        msg_y = card_y + 175 + (190 - total_text_h) // 2
 
         for line in wrapped:
-            l_bbox = font_msg.getbbox(line) if font_msg else (0, 0, 400, font_size)
+            l_bbox = font_msg.getbbox(line) if font_msg else (0, 0, 300, font_size)
             lw = l_bbox[2] - l_bbox[0]
             lx = (width - lw) // 2
             draw.text((lx, msg_y), line, font=font_msg, fill=(255, 255, 255))
@@ -230,16 +234,16 @@ def generate_notification_image(
 
         # Divider
         draw.line(
-            [(card_x + 100, card_y + 430), (card_x + card_w - 100, card_y + 430)],
+            [(card_x + 100, card_y + 435), (card_x + card_w - 100, card_y + 435)],
             fill=(51, 65, 85),
             width=2,
         )
 
         # Footer
-        sub_bbox = font_sub.getbbox(footer_text) if font_sub else (0, 0, 400, 26)
+        sub_bbox = font_sub.getbbox(footer_text) if font_sub else (0, 0, 400, footer_size)
         sub_w = sub_bbox[2] - sub_bbox[0]
         sub_x = (width - sub_w) // 2
-        sub_y = card_y + 475
+        sub_y = card_y + 480
         draw.text((sub_x, sub_y), footer_text, font=font_sub, fill=(148, 163, 184))
 
     out = io.BytesIO()

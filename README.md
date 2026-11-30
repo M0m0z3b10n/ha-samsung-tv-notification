@@ -8,7 +8,7 @@ Custom component for Home Assistant to display dynamic on-screen notifications, 
 
 ## Features
 
-- **Text Notifications:** Generates a custom 1080p on-screen card displaying your custom text and title/badge.
+- **Text Notifications:** Generates a custom 1080p on-screen card displaying your custom text, title/badge, and adjustable font size (default: 60px).
 - **Image Notifications:** Displays or embeds snapshot pictures (e.g., doorbell camera snapshots).
 - **Video Notifications:** Plays MP4 video clips or camera event videos directly on screen.
 - **Local Network Streaming:** Served natively through Home Assistant's internal HTTP server.

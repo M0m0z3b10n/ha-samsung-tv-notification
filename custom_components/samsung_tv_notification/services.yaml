@@ -24,6 +24,17 @@ send_notification:
       example: "192.168.0.116"
       selector:
         text:
+    font_size:
+      name: Taille du texte (pixels)
+      description: Taille de police du message principal (par défaut 60, min 24, max 120).
+      required: false
+      default: 60
+      example: 60
+      selector:
+        number:
+          min: 24
+          max: 120
+          unit_of_measurement: px
     image_url:
       name: URL de l'image (optionnel)
       description: URL d'une image ou capture de caméra à intégrer dans la notification (HTTP ou /local/...).

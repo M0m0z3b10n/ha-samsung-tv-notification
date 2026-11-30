@@ -7,8 +7,9 @@
         "data": {
           "host": "IP Address",
           "name": "TV Name",
-          "port": "DLNA Port",
-          "duration": "Default Duration (seconds)"
+          "font_size": "Default Font Size (pixels)",
+          "duration": "Default Duration (seconds)",
+          "port": "DLNA Port"
         }
       }
     },
@@ -24,6 +25,7 @@
       "init": {
         "title": "Options",
         "data": {
+          "font_size": "Default font size (pixels, default: 60)",
           "duration": "Default display duration (seconds)"
         }
       }

@@ -14,8 +14,10 @@ from .const import (
     CONF_PORT,
     CONF_NAME,
     CONF_DURATION,
+    CONF_FONT_SIZE,
     DEFAULT_PORT,
     DEFAULT_DURATION,
+    DEFAULT_FONT_SIZE,
 )
 from .dmr import async_play_media, async_stop
 from .image_generator import generate_notification_image
@@ -48,6 +50,9 @@ class SamsungTvNotifyEntity(NotifyEntity):
         self._default_duration = entry.options.get(
             CONF_DURATION, entry.data.get(CONF_DURATION, DEFAULT_DURATION)
         )
+        self._default_font_size = entry.options.get(
+            CONF_FONT_SIZE, entry.data.get(CONF_FONT_SIZE, DEFAULT_FONT_SIZE)
+        )
         self._attr_name = "Notification"
         self._attr_unique_id = f"{self._host}_notify"
         self._attr_device_info = {
@@ -69,10 +74,11 @@ class SamsungTvNotifyEntity(NotifyEntity):
         video_url = data.get("video_url")
         duration = data.get("duration", self._default_duration)
         style = data.get("style", "dark")
+        font_size = data.get("font_size", self._default_font_size)
 
         session = async_get_clientsession(self.hass)
 
-        # 1. Video notification (e.g. camera clip or doorbell video stream)
+        # 1. Video notification (camera clip or doorbell stream)
         if video_url:
             _LOGGER.info("Playing video notification on Samsung TV (%s): %s", self._host, video_url)
             await async_play_media(
@@ -85,26 +91,24 @@ class SamsungTvNotifyEntity(NotifyEntity):
             )
             return
 
-        # 2. Image notification: either download custom image for composite, or generate text card
+        # 2. Image notification (composite with snapshot or custom text card)
         image_bytes = None
         if image_url:
             try:
-                # If image_url is an external or HA local URL, fetch its bytes
                 async with session.get(image_url, timeout=5) as resp:
                     if resp.status == 200:
                         image_bytes = await resp.read()
             except Exception as err:
                 _LOGGER.warning("Could not download image from %s: %s", image_url, err)
 
-        # Generate the JPEG card (text-only or combined with photo)
         jpeg_data = generate_notification_image(
             message=message,
             title=title,
             image_data=image_bytes,
             style=style,
+            font_size=font_size,
         )
 
-        # Store in HA internal view and get media URL
         token = register_media(jpeg_data, content_type="image/jpeg", ttl_seconds=duration + 30)
         target_url = get_media_url(self.hass, token)
 

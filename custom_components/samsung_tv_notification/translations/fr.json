@@ -7,8 +7,9 @@
         "data": {
           "host": "Adresse IP",
           "name": "Nom du téléviseur",
-          "port": "Port DLNA",
-          "duration": "Durée d'affichage par défaut (secondes)"
+          "font_size": "Taille du texte par défaut (pixels, défaut: 60)",
+          "duration": "Durée d'affichage par défaut (secondes)",
+          "port": "Port DLNA"
         }
       }
     },
@@ -24,6 +25,7 @@
       "init": {
         "title": "Options",
         "data": {
+          "font_size": "Taille du texte par défaut (pixels, défaut: 60)",
           "duration": "Durée d'affichage par défaut (secondes)"
         }
       }
