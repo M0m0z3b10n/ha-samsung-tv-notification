@@ -2,12 +2,12 @@
 
 DOMAIN = "samsung_tv_notification"
 NAME = "Samsung TV Notification"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 
 DEFAULT_PORT = 9197
 DEFAULT_DURATION = 15
 DEFAULT_STYLE = "dark"
-DEFAULT_FONT_SIZE = 60
+DEFAULT_FONT_SIZE = 40
 
 CONF_HOST = "host"
 CONF_PORT = "port"

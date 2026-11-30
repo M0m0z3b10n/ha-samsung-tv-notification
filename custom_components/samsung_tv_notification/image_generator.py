@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 try:
     from .const import DEFAULT_FONT_SIZE
 except ImportError:
-    DEFAULT_FONT_SIZE = 60
+    DEFAULT_FONT_SIZE = 40
 
 FONTS_DIR = os.path.join(os.path.dirname(__file__), "fonts")
 BUNDLED_BOLD = os.path.join(FONTS_DIR, "DejaVuSans-Bold.ttf")
@@ -58,7 +58,7 @@ def generate_notification_image(
 ) -> bytes:
     """
     Generate a 1920x1080 JPEG image for the Samsung TV notification.
-    Accepts custom font_size (default: 60).
+    Accepts custom font_size (default: 40).
     """
     width, height = 1920, 1080
     badge_title = (title or "NOTIFICATION").upper()

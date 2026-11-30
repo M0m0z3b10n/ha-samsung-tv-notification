@@ -25,7 +25,7 @@
       "init": {
         "title": "Options",
         "data": {
-          "font_size": "Default font size (pixels, default: 60)",
+          "font_size": "Default font size (pixels, default: 40)",
           "duration": "Default display duration (seconds)"
         }
       }

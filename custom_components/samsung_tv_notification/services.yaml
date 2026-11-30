@@ -26,10 +26,10 @@ send_notification:
         text:
     font_size:
       name: Taille du texte (pixels)
-      description: Taille de police du message principal (par défaut 60, min 24, max 120).
+      description: Taille de police du message principal (par défaut 40, min 24, max 120).
       required: false
-      default: 60
-      example: 60
+      default: 40
+      example: 40
       selector:
         number:
           min: 24
